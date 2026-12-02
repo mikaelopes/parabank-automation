@@ -4,14 +4,16 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium",
     "test:report": "playwright show-report",
-    "lint": "biome check pages/ tests/ fixtures/",
-    "format": "biome check --write pages/ tests/ fixtures/"
+    "lint": "biome check api/ pages/ tests/ fixtures/",
+    "format": "biome check --write api/ pages/ tests/ fixtures/"
   },
   "keywords": [],
-  "author": "",
+  "author": "Mikael Lopes",
   "license": "ISC",
-  "description": "",
+  "description": "Playwright + TypeScript UI and API test suite for the ParaBank demo bank",
   "devDependencies": {
     "@biomejs/biome": "^2.4.15",
     "@playwright/mcp": "^0.0.75",

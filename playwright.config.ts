@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 45_000,
   retries: 1,
   workers: 1,
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: [['html', { open: 'never' }], ['list'], ['github']],
   use: {
     baseURL: 'https://parabank.parasoft.com/parabank/',
     headless: true,
@@ -14,7 +14,12 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'api',
+      testMatch: /api\/.*\.spec\.ts/,
+    },
+    {
       name: 'chromium',
+      testIgnore: /api\/.*\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
   ],

@@ -1,71 +1,68 @@
 # ParaBank QA Automation
 
-End-to-end test suite for [ParaBank](https://parabank.parasoft.com/parabank/), a realistic banking demo app. Built with Playwright + TypeScript to practice production-grade test automation patterns.
+[![Playwright Tests](https://github.com/mikaelopes/parabank-automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/mikaelopes/parabank-automation/actions/workflows/playwright.yml)
+[![Report](https://img.shields.io/badge/report-latest-blue)](https://mikaelopes.github.io/parabank-automation/)
+
+UI and API test suite for [ParaBank](https://parabank.parasoft.com/parabank/), a realistic demo banking app. Built with Playwright + TypeScript to show the patterns I use on real products: page objects, API-driven test setup, contract checks, CI and AI-assisted test authoring.
+
+**[Latest HTML report →](https://mikaelopes.github.io/parabank-automation/)**
+
+## What's covered
+
+| Layer | Feature | Tests | What it checks |
+|-------|---------|-------|----------------|
+| API | Auth, accounts, transfers | 6 | Status codes, response contract, debit/credit consistency, error handling |
+| UI | Login | 5 | Happy path, negative, empty fields, visibility |
+| UI | Fund transfer | 4 | Happy path, confirmation details, server-side error |
+| UI | Bill payment | 4 | Happy path, client-side validation |
+| Hybrid | Transfer → activity | 1 | State created via API, verified in the UI |
 
 ## Stack
 
 | Tool | Purpose |
 |------|---------|
-| [Playwright](https://playwright.dev) | Browser automation + test runner |
-| TypeScript | Type-safe page objects and fixtures |
-| [Biome](https://biomejs.dev) | Linting and formatting |
+| [Playwright](https://playwright.dev) | Browser + API automation, test runner |
+| TypeScript | Typed page objects, API client and fixtures |
+| [Biome](https://biomejs.dev) | Linting and formatting (runs in CI) |
+| GitHub Actions | CI on every push/PR, weekly scheduled run, report published to Pages |
 
-## Project Structure
+## Project structure
 
 ```
-├── pages/               Page Object Model — one class per page
-├── tests/               Spec files — hand-written or generated via /automate
-├── specs/               Test case descriptions used as input for /automate
+├── api/                 Typed ParaBank REST client
+├── pages/               Page Object Model, one class per page
+├── tests/               UI specs (chromium project)
+│   └── api/             API specs (api project, no browser)
+├── specs/               Human-written test cases used to generate specs with AI
 ├── fixtures/            Shared test data
-├── biome.json           Linter + formatter config
 └── playwright.config.ts
 ```
 
-## Test Coverage
+## Design decisions
 
-| Feature | Tests | Categories |
-|---------|-------|------------|
-| Login | 5 | Happy path, negative, visibility, known behavior |
-| Fund Transfer | 4 | Happy path, negative, visibility |
-| Bill Payment | 4 | Happy path, negative, visibility |
+- **Page objects keep actions and assertions apart.** Action methods never assert; assertion methods start with `expect`. Specs read like test cases.
+- **Set up through the API, verify through the UI.** The hybrid test creates a transfer over REST and only uses the browser for what users actually see. That's faster and less flaky than clicking through setup.
+- **Contract checks on API responses.** Every account is checked for shape and ownership, not just a 200.
+- **Strict locator order:** `name` → `id` → submit `value` → role + accessible name → stable CSS class. No XPath, no positional selectors.
+- **Scheduled run.** ParaBank is a shared public demo, so a weekly run catches drift even without code changes.
 
-## Setup
+## AI-assisted test authoring
+
+Test cases start as plain Markdown in [`specs/`](specs/README.md): page elements by logical name, steps and expected results. A Claude Code skill (`/automate specs/<feature>.md`) opens the live page with Playwright MCP, maps the logical names to real locators following the rules above, and generates the page object and spec. Every generated test is then reviewed against the conventions in [`CLAUDE.md`](CLAUDE.md) and the linter before it's merged.
+
+The AI does the boring part (locator discovery, boilerplate), and a person still owns what gets tested and why.
+
+## Run it
 
 ```bash
 npm install
 npx playwright install chromium
+
+npm test            # everything
+npm run test:api    # API only (no browser)
+npm run test:ui     # UI + hybrid
+npm run test:report # open the HTML report
+npm run lint
 ```
 
-## Running Tests
-
-```bash
-# All tests
-npm test
-
-# Single spec
-npx playwright test tests/transfer.spec.ts --reporter=list
-
-# HTML report
-npm run test:report
-```
-
-## Linting
-
-```bash
-npm run lint      # check
-npm run format    # auto-fix
-```
-
-## Patterns Used
-
-**Page Object Model** — one class per page with `readonly` locators, typed action methods, and `expect*()` assertion methods. No `expect()` in action methods.
-
-**Two ways to create tests** — write a spec directly in `tests/` by hand, or author a `specs/*.md` file describing the page elements and test cases and run `/automate specs/<feature>.md` in Claude Code. The skill browses the live page, resolves locators, then generates the page object and test file in `tests/`.
-
-**Fixture-driven data** — all test data lives in `fixtures/users.ts`. No hard-coded strings in spec files.
-
-**Locator strategy** — selectors follow a strict priority order: `name` attribute → `id` → `value` on submit inputs → role + accessible name → stable CSS class. XPath and positional selectors are never used.
-
-## Test Credentials
-
-Default: `john` / `demo`.
+Test credentials: `john` / `demo` (public ParaBank demo user).

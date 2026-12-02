@@ -76,3 +76,12 @@ One spec per feature in `tests/<feature>.spec.ts`. See `tests/transfer.spec.ts` 
 | Login error locator | `p.error` on the same page |
 | Transfer error locator | `page.locator('p.error').filter({ hasText: 'internal error' })` |
 | Bill pay validation | Missing payee name: `#validationModel-name` becomes visible (client-side) |
+
+---
+
+## API Tests
+
+- Client lives in `api/ParaBankApi.ts` — one method per endpoint, returns the raw `APIResponse`
+- Specs go in `tests/api/*.spec.ts` and run in the `api` Playwright project (no browser)
+- API specs may import `expect` directly (there is no page object to hold `expect*()` methods)
+- Prefer API calls for test **setup** in UI specs (see `tests/transfer-api-ui.spec.ts`), then assert through page objects
