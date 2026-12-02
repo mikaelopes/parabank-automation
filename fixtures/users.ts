@@ -5,9 +5,11 @@ export const USERS = {
     firstName: 'John',
     lastName: 'Smith',
   },
+  // Random per run: ParaBank is a shared public demo, so anyone can register a
+  // fixed "invalid" username and silently turn negative tests into logins.
   invalid: {
-    username: 'notauser',
-    password: 'wrongpass',
+    username: `nouser_${Date.now().toString(36)}`,
+    password: `wrong_${Math.random().toString(36).slice(2, 10)}`,
   },
 };
 
