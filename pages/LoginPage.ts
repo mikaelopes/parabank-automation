@@ -30,7 +30,14 @@ export class LoginPage {
   }
 
   async expectLoginError() {
-    await expect(this.errorMessage).toBeVisible();
+    // The core behavior: invalid credentials must not open the account overview.
+    await expect(this.page, 'should not be logged in').not.toHaveURL(
+      /overview/,
+    );
+    await expect(this.accountTable).toBeHidden();
+    await expect(
+      this.errorMessage.filter({ visible: true }).first(),
+    ).toBeVisible();
   }
 
   async expectLoggedIn() {

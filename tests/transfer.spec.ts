@@ -1,4 +1,5 @@
 import { test } from '@playwright/test';
+import { ParaBankApi } from '../api/ParaBankApi';
 import { TRANSFER, USERS } from '../fixtures/users';
 import { LoginPage } from '../pages/LoginPage';
 import { TransferPage } from '../pages/TransferPage';
@@ -6,7 +7,13 @@ import { TransferPage } from '../pages/TransferPage';
 test.describe('Fund Transfer', () => {
   let transferPage: TransferPage;
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, request }) => {
+    // Transfers need two accounts; the shared demo data doesn't always have them.
+    await new ParaBankApi(request).ensureAccounts(
+      USERS.valid.username,
+      USERS.valid.password,
+    );
+
     const loginPage = new LoginPage(page);
     await loginPage.goto();
     await loginPage.login(USERS.valid.username, USERS.valid.password);

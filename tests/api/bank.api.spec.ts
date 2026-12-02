@@ -63,11 +63,10 @@ test.describe('ParaBank REST API', () => {
   });
 
   test('transfer moves money and records matching debit and credit', async () => {
-    const { accounts } = await api.customerWithAccounts(
+    const { accounts } = await api.ensureAccounts(
       USERS.valid.username,
       USERS.valid.password,
     );
-    test.skip(accounts.length < 2, 'Demo user needs at least two accounts');
     const [from, to] = accounts;
     const amount = Number(TRANSFER.amount);
 

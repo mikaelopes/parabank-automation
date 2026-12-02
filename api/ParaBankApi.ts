@@ -59,6 +59,48 @@ export class ParaBankApi {
     });
   }
 
+  createAccount(
+    customerId: number,
+    type: 'CHECKING' | 'SAVINGS',
+    fromAccountId: number,
+  ) {
+    return this.request.post('services/bank/createAccount', {
+      params: {
+        customerId,
+        newAccountType: type === 'CHECKING' ? 0 : 1,
+        fromAccountId,
+      },
+      headers: { Accept: 'application/json' },
+    });
+  }
+
+  /**
+   * ParaBank is a shared public demo and its data gets reset, so the demo user
+   * sometimes has a single account. Opens extra accounts until there are `count`.
+   */
+  async ensureAccounts(username: string, password: string, count = 2) {
+    let { customer, accounts } = await this.customerWithAccounts(
+      username,
+      password,
+    );
+    while (accounts.length < count) {
+      const res = await this.createAccount(
+        customer.id,
+        'SAVINGS',
+        accounts[0].id,
+      );
+      if (!res.ok())
+        throw new Error(
+          `createAccount failed: ${res.status()} ${await res.text()}`,
+        );
+      ({ customer, accounts } = await this.customerWithAccounts(
+        username,
+        password,
+      ));
+    }
+    return { customer, accounts };
+  }
+
   /** Logs in and returns the customer plus their accounts — handy for setting up UI tests. */
   async customerWithAccounts(username: string, password: string) {
     const customer = (await (

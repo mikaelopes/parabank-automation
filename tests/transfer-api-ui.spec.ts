@@ -11,11 +11,10 @@ test.describe('Transfer made via API shows in account activity', () => {
     request,
   }) => {
     const api = new ParaBankApi(request);
-    const { accounts } = await api.customerWithAccounts(
+    const { accounts } = await api.ensureAccounts(
       USERS.valid.username,
       USERS.valid.password,
     );
-    test.skip(accounts.length < 2, 'Demo user needs at least two accounts');
     const [from, to] = accounts;
 
     await api.transfer(from.id, to.id, Number(TRANSFER.amount));
