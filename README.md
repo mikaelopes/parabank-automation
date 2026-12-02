@@ -17,6 +17,12 @@ UI and API test suite for [ParaBank](https://parabank.parasoft.com/parabank/), a
 | UI | Bill payment | 4 | Happy path, client-side validation |
 | Hybrid | Transfer → activity | 1 | State created via API, verified in the UI |
 
+## Defect found
+
+**The UI login accepts credentials that don't exist.** Random, never-registered credentials open the account overview, while the REST endpoint rejects the same credentials with `400`. The negative UI test is marked `test.fail()` with the details, so CI stays honest: it passes while the bug exists and goes red as soon as it's fixed.
+
+While tracking it down, I also hardened the suite against the shared demo: invalid credentials are randomized per run, and transfer tests open the second account they need through the API instead of assuming it exists.
+
 ## Stack
 
 | Tool | Purpose |
