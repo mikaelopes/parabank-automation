@@ -17,11 +17,14 @@ UI and API test suite for [ParaBank](https://parabank.parasoft.com/parabank/), a
 | UI | Bill payment | 4 | Happy path, client-side validation |
 | Hybrid | Transfer → activity | 1 | State created via API, verified in the UI |
 
-## Defect found
+## What the live demo taught the suite
 
-**The UI login accepts credentials that don't exist.** Random, never-registered credentials open the account overview, while the REST endpoint rejects the same credentials with `400`. The negative UI test is marked `test.fail()` with the details, so CI stays honest: it passes while the bug exists and goes red as soon as it's fixed.
+ParaBank is a shared public demo, and its UI login has been unstable while the REST API stayed consistent. On one run, random never-registered credentials opened the account overview while the API rejected them with `400`. On another, the valid demo user couldn't log in through the UI while the API accepted it. When UI and API disagree, the API tests make it obvious which layer is misbehaving.
 
-While tracking it down, I also hardened the suite against the shared demo: invalid credentials are randomized per run, and transfer tests open the second account they need through the API instead of assuming it exists.
+The suite was hardened against the shared environment:
+- Invalid credentials are randomized per run, so nobody can register them and turn a negative test into a login.
+- Transfer tests open the second account they need through the API instead of assuming it exists.
+- A weekly scheduled run catches drift even when the code hasn't changed.
 
 ## Stack
 
