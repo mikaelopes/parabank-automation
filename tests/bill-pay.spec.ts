@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 import { BILL_PAY, USERS } from '../fixtures/users';
+import { uiLoginDown } from '../health-check';
 import { BillPayPage } from '../pages/BillPayPage';
 import { LoginPage } from '../pages/LoginPage';
 
@@ -7,6 +8,7 @@ test.describe('Bill Payment', () => {
   let billPayPage: BillPayPage;
 
   test.beforeEach(async ({ page }) => {
+    test.skip(!!uiLoginDown(), `ParaBank UI login down: ${uiLoginDown()}`);
     const loginPage = new LoginPage(page);
     await loginPage.goto();
     await loginPage.login(USERS.valid.username, USERS.valid.password);

@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup: './health-check.ts',
   timeout: 45_000,
   retries: 1,
   workers: 1,

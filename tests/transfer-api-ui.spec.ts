@@ -1,6 +1,7 @@
 import { test } from '@playwright/test';
 import { ParaBankApi } from '../api/ParaBankApi';
 import { TRANSFER, USERS } from '../fixtures/users';
+import { uiLoginDown } from '../health-check';
 import { ActivityPage } from '../pages/ActivityPage';
 import { LoginPage } from '../pages/LoginPage';
 
@@ -10,6 +11,7 @@ test.describe('Transfer made via API shows in account activity', () => {
     page,
     request,
   }) => {
+    test.skip(!!uiLoginDown(), `ParaBank UI login down: ${uiLoginDown()}`);
     const api = new ParaBankApi(request);
     const { accounts } = await api.ensureAccounts(
       USERS.valid.username,

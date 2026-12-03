@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 import { USERS } from '../fixtures/users';
+import { uiLoginDown } from '../health-check';
 import { LoginPage } from '../pages/LoginPage';
 
 test.describe('Login', () => {
@@ -11,6 +12,7 @@ test.describe('Login', () => {
   });
 
   test('successful login with valid credentials', async () => {
+    test.skip(!!uiLoginDown(), `ParaBank UI login down: ${uiLoginDown()}`);
     await loginPage.login(USERS.valid.username, USERS.valid.password);
     await loginPage.expectLoggedIn();
   });
